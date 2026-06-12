@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Main Operator{% endblock %}
+
+{% block content %}
+    <h2>Benvenuto nella tua dashboard personale!</h2>
+    <p>Ciao {{ operator.operator_first_name|capitalize }}</p>
+
+    <div class="dashboard-grid">
+
+        <div class="dashboard-card">
+            <h3><i class="bi bi-person-plus"></i> Registrazione</h3>
+            <div class="dashboard-buttons">
+                <a href="{{ url_for('auth.add_subscriber') }}" class="btn btn-primary">Aggiungi un nuovo abbonato</a>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3><i class="bi bi-pencil-square"></i> Consulta &amp; Modifica</h3>
+            <div class="dashboard-buttons">
+                <a href="{{ url_for('auth.search_subscriber_by_operator') }}" class="btn btn-primary">Visualizza/modifica abbonati inseriti da te</a>
+                <a href="{{ url_for('auth.select_year') }}" class="btn btn-primary">Visualizza abbonati per anno</a>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3><i class="bi bi-cash-coin"></i> Pagamenti</h3>
+            <div class="dashboard-buttons">
+                <a href="{{ url_for('auth.who_needs_to_pay') }}" class="btn btn-primary">Chi deve ancora pagare</a>
+                <a href="{{ url_for('auth.updating_paying_situation') }}" class="btn btn-primary">Aggiorna stato pagamento</a>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3><i class="bi bi-calendar-event"></i> Altro</h3>
+            <div class="dashboard-buttons">
+                <a href="{{ url_for('events.event_list') }}" class="btn btn-primary">Gestione eventi e prenotazioni</a>
+            </div>
+        </div>
+
+    </div>
+{% endblock %}

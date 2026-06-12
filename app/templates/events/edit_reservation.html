@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Modifica prenotazione - {{ event.event_name }}{% endblock %}
+
+{% block content %}
+<h2>Modifica prenotazione</h2>
+<p>Evento: <strong>{{ event.event_name }}</strong> — {{ event.event_date.strftime('%d/%m/%Y') }}</p>
+
+<form method="POST">
+    {{ form.hidden_tag() }}
+
+    <div class="mb-3">
+        {{ form.spectator_first_name.label(class="form-label") }}
+        {{ form.spectator_first_name(class="form-control") }}
+        {% for error in form.spectator_first_name.errors %}
+            <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+    </div>
+
+    <div class="mb-3">
+        {{ form.spectator_last_name.label(class="form-label") }}
+        {{ form.spectator_last_name(class="form-control") }}
+        {% for error in form.spectator_last_name.errors %}
+            <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+    </div>
+
+    <div class="mb-3">
+        {{ form.num_seats.label(class="form-label") }}
+        {{ form.num_seats(class="form-control", min="1") }}
+        {% for error in form.num_seats.errors %}
+            <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+    </div>
+
+    {{ form.submit(class="btn btn-primary") }}
+</form>
+
+<a class="btn btn-secondary mt-3" href="{{ url_for('events.reservation_list', event_id=event.event_id) }}">Torna alle prenotazioni</a>
+{% endblock %}

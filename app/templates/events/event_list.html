@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Eventi{% endblock %}
+
+{% block content %}
+<h2>Eventi musicali</h2>
+
+{% if current_user.operator_is_admin %}
+<a class="btn btn-primary mb-3" href="{{ url_for('events.create_event') }}">Crea nuovo evento</a>
+{% endif %}
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>Nome evento</th>
+            <th>Data</th>
+            <th>Prenotazioni</th>
+            <th>Posti riservati</th>
+            <th>Azioni</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for event in events %}
+        <tr>
+            <td>{{ event.event_name }}</td>
+            <td>{{ event.event_date.strftime('%d/%m/%Y') }}</td>
+            <td>{{ event.reservations | length }}</td>
+            <td>{{ event.reservations | sum(attribute='num_seats') }}</td>
+            <td>
+                <a class="btn btn-primary btn-sm" href="{{ url_for('events.reservation_list', event_id=event.event_id) }}">Prenotazioni</a>
+                {% if current_user.operator_is_admin %}
+                <form method="POST" action="{{ url_for('events.delete_event', event_id=event.event_id) }}" style="display:inline;" onsubmit="return confirm('Eliminare questo evento e tutte le prenotazioni?');">
+                    {{ delete_form.hidden_tag() }}
+                    <button type="submit" class="btn danger btn-sm">Elimina</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5" class="text-center">Nessun evento presente.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a class="btn btn-secondary mt-3" href="{{ url_for('main.home') }}">Torna alla home</a>
+{% endblock %}

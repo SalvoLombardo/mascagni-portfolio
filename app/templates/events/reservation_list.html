@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Prenotazioni - {{ event.event_name }}{% endblock %}
+
+{% block content %}
+<h2>{{ event.event_name }}</h2>
+<p>Data: {{ event.event_date.strftime('%d/%m/%Y') }} | Totale posti riservati: <strong>{{ total_seats }}</strong></p>
+
+<a class="btn btn-primary mb-3" href="{{ url_for('events.add_reservation', event_id=event.event_id) }}">Aggiungi prenotazione</a>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Cognome</th>
+            <th>Posti</th>
+            <th>Operatore</th>
+            <th>Data inserimento</th>
+            <th>Azioni</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for res in event.reservations %}
+        <tr>
+            <td>{{ res.spectator_first_name }}</td>
+            <td>{{ res.spectator_last_name }}</td>
+            <td>{{ res.num_seats }}</td>
+            <td>{{ res.operator.operator_first_name }} {{ res.operator.operator_last_name }}</td>
+            <td>{{ res.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>
+                <a class="btn btn-primary btn-sm" href="{{ url_for('events.edit_reservation', event_id=event.event_id, reservation_id=res.reservation_id) }}">Modifica</a>
+                <form method="POST" action="{{ url_for('events.delete_reservation', event_id=event.event_id, reservation_id=res.reservation_id) }}" style="display:inline;" onsubmit="return confirm('Eliminare questa prenotazione?');">
+                    {{ delete_form.hidden_tag() }}
+                    <button type="submit" class="btn danger btn-sm">Elimina</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6" class="text-center">Nessuna prenotazione per questo evento.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a class="btn btn-secondary mt-3" href="{{ url_for('events.event_list') }}">Torna alla lista eventi</a>
+{% endblock %}

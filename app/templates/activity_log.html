@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Log Attivita{% endblock %}
+
+{% block content %}
+<h2>Log Attivita</h2>
+
+<form method="GET" action="{{ url_for('admin.activity_log_view') }}" class="mb-3">
+    <div class="row align-items-end">
+        <div class="col-auto">
+            <label for="operator_id" class="form-label">Filtra per operatore</label>
+            <select name="operator_id" id="operator_id" class="form-select">
+                <option value="">Tutti</option>
+                {% for op in operators %}
+                    <option value="{{ op.operator_id }}" {% if selected_operator == op.operator_id %}selected{% endif %}>
+                        {{ op.operator_first_name }} {{ op.operator_last_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Filtra</button>
+        </div>
+    </div>
+</form>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>Data/Ora</th>
+            <th>Operatore</th>
+            <th>Azione</th>
+            <th>Descrizione</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for log in logs.items %}
+        <tr>
+            <td>{{ log.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>{{ log.operator.operator_first_name }} {{ log.operator.operator_last_name }}</td>
+            <td>{{ log.action }}</td>
+            <td>{{ log.description }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4" class="text-center">Nessun log trovato.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if logs.pages > 1 %}
+<nav>
+    <ul class="pagination">
+        {% if logs.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('admin.activity_log_view', page=logs.prev_num, operator_id=selected_operator or '') }}">Precedente</a>
+            </li>
+        {% endif %}
+        {% for p in logs.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if p %}
+                <li class="page-item {% if p == logs.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('admin.activity_log_view', page=p, operator_id=selected_operator or '') }}">{{ p }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+        {% if logs.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('admin.activity_log_view', page=logs.next_num, operator_id=selected_operator or '') }}">Successiva</a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+<a class="btn btn-secondary mt-3" href="{{ url_for('admin.main_admin') }}">Torna alla dashboard</a>
+{% endblock %}

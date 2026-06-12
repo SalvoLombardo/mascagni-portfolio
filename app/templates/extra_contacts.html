@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Contatti Extra Rubrica{% endblock %}
+
+{% block content %}
+<h2>Contatti extra rubrica</h2>
+<p>Queste persone vengono incluse nella rubrica telefonica (Excel e VCF) ma non sono abbonati.</p>
+
+<form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="row g-2 align-items-end mb-4">
+        <div class="col-auto">{{ form.first_name.label }}<br>{{ form.first_name(class="form-control") }}</div>
+        <div class="col-auto">{{ form.last_name.label }}<br>{{ form.last_name(class="form-control") }}</div>
+        <div class="col-auto">{{ form.phone_number.label }}<br>{{ form.phone_number(class="form-control") }}</div>
+        <div class="col-auto">{{ form.submit(class="btn btn-primary") }}</div>
+    </div>
+</form>
+
+{% if contacts %}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Cognome</th>
+            <th>Telefono</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in contacts %}
+        <tr>
+            <td>{{ c.first_name }}</td>
+            <td>{{ c.last_name }}</td>
+            <td>{{ c.phone_number }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('admin.delete_extra_contact', contact_id=c.extra_contact_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ form.csrf_token.current_token }}">
+                    <button type="submit" class="btn btn-sm danger">Elimina</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Nessun contatto extra aggiunto.</p>
+{% endif %}
+
+<a href="{{ url_for('admin.main_admin') }}" class="btn btn-secondary mt-3">Torna alla dashboard</a>
+{% endblock %}

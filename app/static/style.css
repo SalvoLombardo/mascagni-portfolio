@@ -1,0 +1,135 @@
+body {
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f0ece6;  
+    color: #333;
+}
+
+header {
+    background-color: #1b1d38;
+    color: #aa8779;
+    padding: 1rem;
+    text-align: center;
+}
+
+
+nav a {
+    margin: 0 1rem;
+    color: white;
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+main {
+    padding: 2rem;
+    background-color: #fbf7f3;
+}
+
+hr {
+    margin-top: 1rem;
+    border: none;
+    border-top: 1px solid #ccc;
+}
+
+select.select-style {
+    padding: 8px;
+    font-size: 16px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    background-color: white;
+    cursor: pointer;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.dashboard-card {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    padding: 1.25rem 1.5rem;
+}
+
+.dashboard-card h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    color: #1b1d38;
+    border-bottom: 2px solid #1b1d38;
+    padding-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.dashboard-card.card-danger {
+    border: 2px solid #dc3545;
+    margin-top: 1.5rem;
+}
+
+.dashboard-card.card-danger h3 {
+    color: #dc3545;
+    border-bottom-color: #dc3545;
+}
+
+.dashboard-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.btn {
+    display: inline-block;
+    padding: 10px 16px;
+    background-color: #09325e; /* blu */
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+    text-align: center;
+    transition: background-color 0.2s ease;
+}
+
+.btn:hover {
+    background-color: #0056b3;
+}
+
+.btn.danger {
+    background-color: #dc3545; /* rosso */
+}
+
+.btn.danger:hover {
+    background-color: #a71d2a;
+}
+
+.admin-section {
+    text-align: right;
+    margin-top: 40px;
+    border-top: 1px solid #ccc;
+    padding-top: 10px;
+}
+
+.btn-custom {
+    display: inline-block;
+    padding: 10px 16px;
+    background-color: #007bff; /* blu */
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+    text-align: center;
+    transition: background-color 0.2s ease;
+}
+  
+.btn-custom:hover {
+    background-color: #0056b3;
+}
+

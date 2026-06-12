@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Main Admin{% endblock %}
+
+{% block content %}
+<h2>Benvenuto Admin nella tua dashboard personale!</h2>
+
+<div class="dashboard-grid">
+
+    <div class="dashboard-card">
+        <h3><i class="bi bi-megaphone"></i> Campagna</h3>
+        <div class="dashboard-buttons">
+            <a class="btn btn-primary" href="{{ url_for('admin.create_new_campaign') }}">Crea una nuova campagna abbonamenti</a>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3><i class="bi bi-ticket-perforated"></i> Biglietti</h3>
+        <div class="dashboard-buttons">
+            <a class="btn btn-primary" href="{{ url_for('admin.choose_operator_for_assign') }}">Assegna i biglietti agli operatori</a>
+            <a class="btn btn-primary" href="{{ url_for('admin.view_assigned_tickets') }}">Visualizza i biglietti assegnati</a>
+            <a class="btn btn-primary" href="{{ url_for('admin.choose_operator_for_return') }}">Restituisci biglietti dagli operatori</a>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3><i class="bi bi-book"></i> Rubrica</h3>
+        <div class="dashboard-buttons">
+            <a class="btn btn-primary" href="{{ url_for('admin.create_telephon_book') }}">Crea la rubrica telefonica</a>
+            <a class="btn btn-primary" href="{{ url_for('admin.extra_contacts') }}">Gestisci contatti extra rubrica</a>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3><i class="bi bi-chat-dots"></i> SMS</h3>
+        <div class="dashboard-buttons">
+            <a class="btn btn-primary" href="{{ url_for('admin.sms_page') }}">Invia SMS agli abbonati</a>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3><i class="bi bi-clock-history"></i> Monitoraggio</h3>
+        <div class="dashboard-buttons">
+            <a class="btn btn-primary" href="{{ url_for('admin.activity_log_view') }}">Log attività operatori</a>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <h3><i class="bi bi-calendar-event"></i> Gestione eventi e prenotazioni</h3>
+        <div class="dashboard-buttons">
+            <a class="btn btn-primary" href="{{ url_for('events.event_list') }}">Gestione eventi</a>
+        </div>
+    </div>
+
+</div>
+
+<div class="dashboard-card card-danger">
+    <h3><i class="bi bi-exclamation-triangle"></i> Azioni critiche</h3>
+    <div class="dashboard-buttons">
+        <a class="btn danger" href="{{ url_for('admin.search_who_delete') }}">Elimina definitivamente un abbonato</a>
+        <a class="btn danger" href="{{ url_for('admin.delete_campaign') }}">Elimina definitivamente una campagna abbonamenti</a>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Invio SMS{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-chat-dots"></i> Invio SMS</h2>
+
+<div class="dashboard-card" style="max-width: 640px;">
+    <p class="text-muted mb-1">
+        Destinatari anno corrente (abbonati + contatti extra):
+        <strong>{{ recipients_count }}</strong>
+    </p>
+
+    <div class="mb-3">
+        <label for="smsText" class="form-label fw-semibold">Testo del messaggio</label>
+        <textarea id="smsText" class="form-control" rows="5" maxlength="320"
+                  placeholder="Scrivi il messaggio..."></textarea>
+        <div class="d-flex justify-content-between mt-1">
+            <span id="charWarning" class="text-danger small" style="display:none !important;">
+                Oltre 160 caratteri: verrà contato come 2 SMS
+            </span>
+            <span class="ms-auto small text-muted"><span id="charCount">0</span> / 160</span>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+        <button id="btnTest" class="btn btn-secondary">
+            <i class="bi bi-send"></i> Invia al direttivo (test)
+        </button>
+        <button id="btnSend" class="btn btn-primary">
+            <i class="bi bi-send-fill"></i> Invia a tutti ({{ recipients_count }} destinatari)
+        </button>
+    </div>
+
+    <div id="feedback" class="mt-3" style="display:none;"></div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const textarea = document.getElementById('smsText');
+    const charCount = document.getElementById('charCount');
+    const charWarning = document.getElementById('charWarning');
+    const feedback = document.getElementById('feedback');
+
+    textarea.addEventListener('input', () => {
+        const len = textarea.value.length;
+        charCount.textContent = len;
+        if (len > 160) {
+            charCount.classList.add('text-danger', 'fw-bold');
+            charWarning.style.setProperty('display', 'inline', 'important');
+        } else {
+            charCount.classList.remove('text-danger', 'fw-bold');
+            charWarning.style.setProperty('display', 'none', 'important');
+        }
+    });
+
+    async function sendSms(url, label) {
+        const message = textarea.value.trim();
+        if (!message) {
+            showFeedback('danger', 'Scrivi un messaggio prima di inviare.');
+            return;
+        }
+        if (!confirm(`Confermi l'invio a ${label}?`)) return;
+
+        document.getElementById('btnTest').disabled = true;
+        document.getElementById('btnSend').disabled = true;
+        showFeedback('info', 'Invio in corso...');
+
+        try {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message })
+            });
+            const data = await res.json();
+            if (data.success) {
+                showFeedback('success', `SMS inviato con successo a ${data.recipients_count} destinatari.`);
+                textarea.value = '';
+                charCount.textContent = '0';
+            } else {
+                showFeedback('danger', `Errore: ${data.error}`);
+            }
+        } catch (e) {
+            showFeedback('danger', 'Errore di rete. Riprova.');
+        } finally {
+            document.getElementById('btnTest').disabled = false;
+            document.getElementById('btnSend').disabled = false;
+        }
+    }
+
+    function showFeedback(type, message) {
+        feedback.style.display = 'block';
+        feedback.innerHTML = `<div class="alert alert-${type} mb-0">${message}</div>`;
+    }
+
+    document.getElementById('btnTest').addEventListener('click', () =>
+        sendSms("{{ url_for('admin.sms_send_test') }}", 'il direttivo')
+    );
+    document.getElementById('btnSend').addEventListener('click', () =>
+        sendSms("{{ url_for('admin.sms_send') }}", 'tutti i destinatari')
+    );
+</script>
+{% endblock %}

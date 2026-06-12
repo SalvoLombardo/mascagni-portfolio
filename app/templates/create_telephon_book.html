@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Rubrica Telefonica {% endblock %}
+
+{% block content %}
+<h3>Rubrica Telefonica</h3>
+
+
+
+<br>
+
+<table border="1">
+  <thead>
+    <tr>
+      {% for h in headers %}
+        <th>{{ h }}</th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for element in formatted_subscribers %}
+      <tr>
+        <td>{{ element }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<br>
+<br>
+<br>
+
+<h4>Attenzione: questi abbonati risultano senza numero di telefono</h4>
+<ul>
+    {% for p in no_phone %}
+        <li>
+            {{ p}} 
+        </li>
+    {% endfor %}
+</ul>
+
+
+<h2>Iscritti {{ year }}</h2>
+<form method="GET" action="{{ url_for('admin.download_excel') }}">
+    <button type="submit" class="btn btn-primary">Scarica come Excel</button>
+</form>
+<form method="GET" action="{{ url_for('admin.download_whatsapp_csv') }}">
+    <button type="submit" class="btn btn-primary">Scarica CSV contatti WhatsApp (Android)</button>
+</form>
+<form method="GET" action="{{ url_for('admin.download_whatsapp_vcf') }}">
+    <button type="submit" class="btn btn-primary">Scarica VCF contatti WhatsApp (Android)</button>
+</form>
+
+{% endblock %}
+
+

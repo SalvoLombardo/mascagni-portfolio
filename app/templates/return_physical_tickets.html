@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Restituisci biglietti{% endblock %}
+
+{% block content %}
+<h2>Restituisci biglietti di {{ operator.operator_username }}</h2>
+
+{% if unsold_tickets|length == 0 %}
+    <p>Questo operatore non ha biglietti non venduti da restituire.</p>
+    <a class="btn btn-primary" href="{{ url_for('admin.choose_operator_for_return') }}">Torna alla scelta operatore</a>
+{% else %}
+    <p>Biglietti non venduti assegnati a questo operatore: <strong>{{ unsold_tickets|length }}</strong></p>
+
+    <form method="POST" action="{{ url_for('admin.return_physical_tickets', operator_id=operator.operator_id) }}">
+        {{ form.hidden_tag() }}
+
+        <table border="1" cellpadding="6" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Seleziona</th>
+                    <th>Numero biglietto</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in unsold_tickets %}
+                <tr>
+                    <td><input type="checkbox" name="ticket_numbers" value="{{ ticket.physical_ticket_number }}"></td>
+                    <td>{{ ticket.physical_ticket_number }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <br>
+        <button type="submit" class="btn btn-danger">Restituisci selezionati</button>
+        <a class="btn btn-primary" href="{{ url_for('admin.choose_operator_for_return') }}">Annulla</a>
+    </form>
+{% endif %}
+{% endblock %}
