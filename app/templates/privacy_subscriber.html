@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% set sub = data.subscriber %}
+
+{% block title %}Privacy / GDPR — {{ sub.first_name }} {{ sub.last_name }}{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-shield-lock"></i> Dati personali abbonato</h2>
+
+<div class="border p-3 mb-3">
+    <h4>
+        {{ sub.first_name }} {{ sub.last_name }}
+        {% if sub.is_anonymized %}
+            <span class="badge bg-secondary"><i class="bi bi-shield-check"></i> Anonimizzato</span>
+        {% endif %}
+    </h4>
+    <ul class="list-unstyled mb-0">
+        <li><strong>Telefono:</strong> {{ sub.phone_number or '—' }}</li>
+        <li><strong>Note:</strong> {{ sub.note or '—' }}</li>
+        <li><strong>Base giuridica:</strong> {{ sub.consent_legal_basis or '—' }}</li>
+        {% if sub.is_anonymized %}
+            <li><strong>Anonimizzato il:</strong> {{ sub.anonymized_at }}</li>
+        {% endif %}
+    </ul>
+</div>
+
+<h4>Storico abbonamenti ({{ data.subscriptions | length }})</h4>
+{% if data.subscriptions %}
+<table class="table table-sm table-bordered">
+    <thead>
+        <tr>
+            <th>Anno</th><th>Pagato</th><th>Metodo</th><th>Biglietto</th><th>Registrato da</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in data.subscriptions %}
+        <tr>
+            <td>{{ s.year }}</td>
+            <td>{{ 'Sì' if s.is_paid else 'No' }}</td>
+            <td>{{ s.payment_method or '—' }}</td>
+            <td>{{ s.physical_ticket_number }}</td>
+            <td>{{ s.registered_by_operator }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Nessun abbonamento registrato.</p>
+{% endif %}
+
+<hr>
+
+<div class="dashboard-buttons mb-3">
+    <a class="btn btn-primary" href="{{ url_for('admin.privacy_export', subscriber_id=sub.id) }}">
+        <i class="bi bi-download"></i> Esporta dati (JSON)
+    </a>
+</div>
+
+<div class="border p-3 card-danger">
+    <h4><i class="bi bi-exclamation-triangle"></i> Diritto all'oblio</h4>
+    {% if sub.is_anonymized %}
+        <p>Questo abbonato è già stato anonimizzato. L'operazione è irreversibile.</p>
+    {% elif config.DEMO_MODE %}
+        <p>L'anonimizzazione è <strong>disabilitata in modalità demo</strong>.</p>
+        <button class="btn danger" disabled>Anonimizza (disabilitato in demo)</button>
+    {% else %}
+        <p>Rimuove in modo <strong>irreversibile</strong> nome, telefono e note. Lo storico
+           degli abbonamenti viene mantenuto in forma anonima per le statistiche.</p>
+        <form method="POST"
+              action="{{ url_for('admin.privacy_anonymize', subscriber_id=sub.id) }}"
+              onsubmit="return confirm('Anonimizzazione IRREVERSIBILE dei dati personali di questo abbonato. Procedere?');">
+            {{ delete_form.csrf_token }}
+            <button type="submit" class="btn btn-danger">Anonimizza questo abbonato</button>
+        </form>
+    {% endif %}
+</div>
+
+<a class="btn btn-secondary mt-3" href="{{ url_for('admin.privacy_search') }}">Torna alla ricerca</a>
+{% endblock %}

@@ -20,6 +20,7 @@ def get_sub_for_telephone_book(current_year):
     ).join(Subscription, Subscriber.subscriber_id == Subscription.subscriber_id)\
     .join(SubscriptionCampaign, Subscription.campaign_id == SubscriptionCampaign.campaign_id)\
     .filter(SubscriptionCampaign.campaign_year == current_year)\
+    .filter(Subscriber.is_anonymized == False)\
     .order_by(Subscriber.subscriber_last_name)\
     .all()
 

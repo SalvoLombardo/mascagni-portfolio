@@ -12,6 +12,15 @@ class Subscriber(db.Model):
     subscriber_phone_number=db.Column(db.String(20),index=True)
     subscriber_note=db.Column(db.Text)
 
+    # --- Privacy / GDPR ---
+    # Base giuridica del trattamento (art. 6 GDPR) e momento di raccolta del consenso.
+    consent_legal_basis=db.Column(db.String(50))            # es. 'contratto_associativo' | 'consenso'
+    consent_given_at=db.Column(db.DateTime(timezone=True))
+    # Diritto all'oblio (art. 17): anonimizzazione irreversibile dei PII, mantenendo le
+    # Subscription per non falsare le statistiche aggregate (vedi PRIVACY_FEATURE_PLANNING.md).
+    is_anonymized=db.Column(db.Boolean, nullable=False, default=False, index=True)
+    anonymized_at=db.Column(db.DateTime(timezone=True))
+
     #DB relationship, a way to comunicate in a better way in some query to get something like (subscription.subscriber_first_name) like an extension of a class
     subscriptions = db.relationship('Subscription', backref='subscriber', lazy=True)
     

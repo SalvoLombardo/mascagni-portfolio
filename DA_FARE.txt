@@ -2,3 +2,6 @@
 
 *Inserire una opzione, ottieni tutti gli abbonati di sempre e il loro anno di abbonamento
 *Cerca singolo abbonato nel tempo e mostra i suoi anni di abbonamento
+
+*+--- PRIVACY / GDPR (Track A) ---+*
+*Export dati socio in PDF (oltre al JSON gia' fatto) - vedi app/docs/PRIVACY_FEATURE_PLANNING.md step 6

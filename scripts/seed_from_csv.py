@@ -18,6 +18,9 @@ bcrypt = Bcrypt()
 
 CSV_PATH = "scripts/abbonamenti_esempio.csv"
 
+# Base giuridica di default per i dati di esempio (vedi PRIVACY_FEATURE_PLANNING.md).
+CONSENT_BASIS = "contratto_associativo"
+
 def get_or_create(model, defaults=None, **kwargs):
     instance = model.query.filter_by(**kwargs).first()
     if instance:
@@ -61,7 +64,9 @@ def find_or_create_subscriber(first_name, last_name, phone, note):
             subscriber_first_name=first_name,
             subscriber_last_name=last_name,
             subscriber_phone_number=phone,
-            subscriber_note=note
+            subscriber_note=note,
+            consent_legal_basis=CONSENT_BASIS,
+            consent_given_at=datetime.now(timezone.utc)
         )
         db.session.add(subscriber)
         db.session.flush()
@@ -82,7 +87,9 @@ def find_or_create_subscriber(first_name, last_name, phone, note):
         subscriber_first_name=first_name,
         subscriber_last_name=last_name,
         subscriber_phone_number=phone,
-        subscriber_note=note
+        subscriber_note=note,
+        consent_legal_basis=CONSENT_BASIS,
+        consent_given_at=datetime.now(timezone.utc)
     )
     db.session.add(subscriber)
     db.session.flush()

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy / GDPR — Risultati{% endblock %}
+
+{% block content %}
+<h3>Seleziona l'abbonato</h3>
+<p>Clicca su un abbonato per gestirne i dati personali.</p>
+
+{% for sub in subscribers %}
+    <div class="mb-3 border p-2">
+        <strong>{{ sub.subscriber_first_name }} {{ sub.subscriber_last_name }}</strong>
+        {% if sub.is_anonymized %}
+            <span class="badge bg-secondary"><i class="bi bi-shield-check"></i> Anonimizzato</span>
+        {% endif %}
+        <br>
+        {% if sub.subscriber_note %}<em>{{ sub.subscriber_note }}</em><br>{% endif %}
+        <a class="btn btn-primary mt-1" href="{{ url_for('admin.privacy_subscriber', subscriber_id=sub.subscriber_id) }}">
+            Gestisci dati personali
+        </a>
+    </div>
+{% endfor %}
+
+<a class="btn btn-secondary mt-2" href="{{ url_for('admin.privacy_search') }}">Nuova ricerca</a>
+{% endblock %}

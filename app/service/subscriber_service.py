@@ -31,7 +31,8 @@ def find_duplicates(first_name,last_name):
     """Broader search for duplicate detection using fuzzy matching on last name.
     Catches similar names like Perotti/Pierotti, Pellegrino/Pellegrini.
     The operator will then manually confirm if it's the same person."""
-    all_subscribers = Subscriber.query.all()
+    # Gli abbonati anonimizzati (diritto all'oblio) non devono comparire tra i duplicati.
+    all_subscribers = Subscriber.query.filter(Subscriber.is_anonymized == False).all()
     matches = []
     first_lower = first_name.lower()
     last_lower = last_name.lower()
@@ -154,6 +155,7 @@ def find_subscriber_by_operator(subscriber_first_name,subscriber_last_name,opera
             .join(SubscriptionCampaign, Subscription.campaign_id == SubscriptionCampaign.campaign_id)\
             .filter(
                 build_name_filter(subscriber_first_name, subscriber_last_name),
+                Subscriber.is_anonymized == False,
                 Subscription.operator_id == operator_id,
                 SubscriptionCampaign.campaign_year == datetime.now(timezone.utc).year
             )\
@@ -170,6 +172,7 @@ def find_subscriber_by_operator(subscriber_first_name,subscriber_last_name,opera
             .join(SubscriptionCampaign, Subscription.campaign_id == SubscriptionCampaign.campaign_id)\
             .filter(
                 build_name_filter(subscriber_first_name, subscriber_last_name),
+                Subscriber.is_anonymized == False,
                 SubscriptionCampaign.campaign_year == datetime.now(timezone.utc).year
             )\
             .all()

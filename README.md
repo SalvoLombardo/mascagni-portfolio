@@ -65,6 +65,7 @@ L'app sarà disponibile su `http://127.0.0.1:5000/`.
 | Forms | Flask-WTF + WTForms |
 | Database | PostgreSQL (prod) / SQLite (fallback) |
 | Export | Pandas + OpenPyXL + XlsxWriter |
+| Grafici | Chart.js (via CDN) |
 | Server | Gunicorn (prod), Flask dev server (dev) |
 | Test | pytest + pytest-flask + pytest-mock |
 
@@ -93,7 +94,8 @@ mascagni_demo/
 │   │   ├── subscriber_service.py
 │   │   ├── subscription_service.py
 │   │   ├── admin_service.py
-│   │   └── activity_log.py
+│   │   ├── activity_log.py
+│   │   └── dashboard_service.py
 │   ├── exporter/            # Esportazione Excel/CSV/VCF
 │   │   └── export_utils.py
 │   └── templates/           # Jinja2 HTML templates
@@ -237,6 +239,24 @@ Reservation:  reservation_id, spectator_first_name, spectator_last_name,
 ### 9. Eventi e Prenotazioni (`events/routes.py`)
 - Admin crea/elimina eventi (nome + data)
 - Tutti gli operatori possono fare prenotazioni (spettatori + posti)
+
+### 10. Dashboard / Analytics (`admin/routes.py`) — Solo Admin
+- Trend abbonamenti anno su anno (totale/pagati/non pagati)
+- Pagato vs non pagato e distribuzione metodi di pagamento per anno selezionato
+- Vista "soci storici": tutti gli abbonati di sempre + anni di abbonamento
+- Vista "soci non rinnovati": confronto con l'anno precedente (retention/churn)
+- Grafici realizzati con [Chart.js](https://www.chartjs.org/) (via CDN)
+
+### 11. Privacy / GDPR (`admin/routes.py`) — Solo Admin
+- **Export dati socio** (diritto di accesso, art. 15/20): scarica tutti i dati personali e lo
+  storico abbonamenti di un socio in JSON
+- **Anonimizzazione** (diritto all'oblio, art. 17): rimuove in modo irreversibile nome,
+  telefono e note, **mantenendo** le `Subscription` per non falsare le statistiche aggregate
+- Ogni accesso/export/anonimizzazione è tracciato su `ActivityLog` (`PII_VIEW`, `PII_EXPORT`,
+  `PII_ERASURE`) — principio di accountability
+- I soci anonimizzati sono esclusi da ricerca, duplicati e rubrica/SMS
+- Anonimizzazione disabilitata in `DEMO_MODE`
+- Dettagli di design: [`app/docs/PRIVACY_FEATURE_PLANNING.md`](app/docs/PRIVACY_FEATURE_PLANNING.md)
 
 ---
 

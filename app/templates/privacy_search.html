@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy / GDPR — Cerca abbonato{% endblock %}
+
+{% block content %}
+    <h2><i class="bi bi-shield-lock"></i> Privacy / GDPR</h2>
+    <p>Cerca un abbonato per gestire i suoi dati personali: esportazione (diritto di
+       accesso) o anonimizzazione (diritto all'oblio).</p>
+    <hr>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        {{ form.subscriber_first_name.label }} {{ form.subscriber_first_name() }}<br>
+        {{ form.subscriber_last_name.label }} {{ form.subscriber_last_name() }}<br>
+        {{ form.submit(class="btn btn-primary mt-2") }}
+    </form>
+{% endblock %}

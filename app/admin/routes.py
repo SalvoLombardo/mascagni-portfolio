@@ -20,6 +20,8 @@ from app.service import admin_service as admin_service
 from app.service import phone_book_service as phone_book_service
 from app.service import activity_log_service as activity_log
 from app.service import sms_service
+from app.service import dashboard_service
+from app.service import privacy_service
 
 
 
@@ -101,6 +103,32 @@ def logout_admin():
 @admin_required
 def main_admin():
     return render_template ('main_admin.html')
+
+
+#####################################################################
+#################      DASHBOARD / ANALYTICS         #################
+#################          SECTION             ######################
+@admin_bp.route('/main_admin/dashboard', methods=['GET'])
+@admin_required
+def dashboard():
+    current_year = datetime.now(timezone.utc).year
+    available_years = dashboard_service.get_available_years()
+    selected_year = request.args.get('year', current_year, type=int)
+
+    trend = dashboard_service.get_subscriptions_trend()
+    payment_stats = dashboard_service.get_payment_distribution(selected_year)
+    historical_members = dashboard_service.get_historical_members()
+    non_renewed = dashboard_service.get_non_renewed(selected_year)
+
+    return render_template(
+        'dashboard.html',
+        trend=trend,
+        payment_stats=payment_stats,
+        historical_members=historical_members,
+        non_renewed=non_renewed,
+        available_years=available_years,
+        selected_year=selected_year,
+    )
 
 
 
@@ -518,6 +546,96 @@ def activity_log_view():
 
     return render_template('activity_log.html', logs=logs, operators=operators, selected_operator=operator_filter)
 
+
+
+#####################################################################
+#################      PRIVACY / GDPR            ####################
+#################          SECTION             ######################
+@admin_bp.route('/main_admin/privacy/search', methods=['GET', 'POST'])
+@admin_required
+def privacy_search():
+    form = SearchSubscriberForm()
+    if form.validate_on_submit():
+        first_name = form.subscriber_first_name.data.strip().capitalize()
+        last_name = form.subscriber_last_name.data.strip().capitalize()
+
+        subscribers = db.session.query(Subscriber).filter(
+            subscriber_service.build_name_filter(first_name, last_name)
+        ).order_by(Subscriber.subscriber_last_name).all()
+
+        if not subscribers:
+            flash('Nessun abbonato trovato')
+            return redirect(url_for('admin.privacy_search'))
+
+        return render_template('privacy_search_results.html', subscribers=subscribers)
+
+    return render_template('privacy_search.html', form=form)
+
+
+@admin_bp.route('/main_admin/privacy/subscriber/<int:subscriber_id>', methods=['GET'])
+@admin_required
+def privacy_subscriber(subscriber_id):
+    data = privacy_service.collect_subscriber_data(subscriber_id)
+    if data is None:
+        flash('Abbonato inesistente')
+        return redirect(url_for('admin.privacy_search'))
+
+    # Accountability (art. 5(2) GDPR): tracciamo l'accesso ai dati personali.
+    activity_log.log_activity(
+        current_user.operator_id, 'PII_VIEW',
+        f'Consultati i dati personali abbonato id={subscriber_id}',
+        target_id=subscriber_id, target_type='Subscriber'
+    )
+    db.session.commit()
+
+    delete_form = DeleteForm()
+    return render_template('privacy_subscriber.html', data=data, delete_form=delete_form)
+
+
+@admin_bp.route('/main_admin/privacy/subscriber/<int:subscriber_id>/export.json', methods=['GET'])
+@admin_required
+def privacy_export(subscriber_id):
+    file_stream = privacy_service.export_subscriber_json(subscriber_id)
+    if file_stream is None:
+        flash('Abbonato inesistente')
+        return redirect(url_for('admin.privacy_search'))
+
+    activity_log.log_activity(
+        current_user.operator_id, 'PII_EXPORT',
+        f'Esportati i dati personali (JSON) abbonato id={subscriber_id}',
+        target_id=subscriber_id, target_type='Subscriber'
+    )
+    db.session.commit()
+
+    return send_file(
+        file_stream,
+        download_name=f'dati_abbonato_{subscriber_id}.json',
+        as_attachment=True,
+        mimetype='application/json'
+    )
+
+
+@admin_bp.route('/main_admin/privacy/subscriber/<int:subscriber_id>/anonymize', methods=['POST'])
+@admin_required
+def privacy_anonymize(subscriber_id):
+    #++++++++++++++++++++++ DEMO MODE +++++++++++++++++++++++++++++++++++#
+    if current_app.config["DEMO_MODE"]:
+        flash("Anonimizzazione disabilitata in demo.", "warning")
+        return redirect(url_for('admin.privacy_subscriber', subscriber_id=subscriber_id))
+    #++++++++++++++++++++++ DEMO MODE +++++++++++++++++++++++++++++++++++#
+
+    if privacy_service.anonymize_subscriber(subscriber_id):
+        activity_log.log_activity(
+            current_user.operator_id, 'PII_ERASURE',
+            f'Anonimizzato (diritto all\'oblio) abbonato id={subscriber_id}',
+            target_id=subscriber_id, target_type='Subscriber'
+        )
+        db.session.commit()
+        flash('Abbonato anonimizzato. I dati personali sono stati rimossi in modo irreversibile.')
+    else:
+        flash('Operazione non eseguita: abbonato inesistente o già anonimizzato.', 'warning')
+
+    return redirect(url_for('admin.privacy_subscriber', subscriber_id=subscriber_id))
 
 
 #####################################################################
