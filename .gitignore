@@ -83,3 +83,7 @@ uploads/
 *.pem
 *.key
 credentials.json
+
+# Note personali / planning (non per il repo pubblico)
+FUTURE_IDEAS.md
+DASHBOARD.md
