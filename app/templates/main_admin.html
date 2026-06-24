@@ -60,6 +60,13 @@
     </div>
 
     <div class="dashboard-card">
+        <h3><i class="bi bi-qr-code"></i> Tessera digitale socio</h3>
+        <div class="dashboard-buttons">
+            <a class="btn btn-primary" href="{{ url_for('admin.card_search') }}">Cerca un socio e apri la sua tessera</a>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
         <h3><i class="bi bi-calendar-event"></i> Gestione eventi e prenotazioni</h3>
         <div class="dashboard-buttons">
             <a class="btn btn-primary" href="{{ url_for('events.event_list') }}">Gestione eventi</a>

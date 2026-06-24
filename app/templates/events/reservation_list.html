@@ -7,6 +7,8 @@
 <p>Data: {{ event.event_date.strftime('%d/%m/%Y') }} | Totale posti riservati: <strong>{{ total_seats }}</strong></p>
 
 <a class="btn btn-primary mb-3" href="{{ url_for('events.add_reservation', event_id=event.event_id) }}">Aggiungi prenotazione</a>
+<a class="btn btn-primary mb-3" href="{{ url_for('events.reservations_qr', event_id=event.event_id) }}">QR check-in</a>
+<a class="btn btn-primary mb-3" href="{{ url_for('events.attendance', event_id=event.event_id) }}">Report presenze</a>
 
 <table class="table table-striped table-bordered">
     <thead>
@@ -14,6 +16,7 @@
             <th>Nome</th>
             <th>Cognome</th>
             <th>Posti</th>
+            <th>Presenza</th>
             <th>Operatore</th>
             <th>Data inserimento</th>
             <th>Azioni</th>
@@ -25,6 +28,13 @@
             <td>{{ res.spectator_first_name }}</td>
             <td>{{ res.spectator_last_name }}</td>
             <td>{{ res.num_seats }}</td>
+            <td>
+                {% if res.checked_in %}
+                    <span class="badge bg-success">✓ Presente</span>
+                {% else %}
+                    <span class="badge bg-secondary">—</span>
+                {% endif %}
+            </td>
             <td>{{ res.operator.operator_first_name }} {{ res.operator.operator_last_name }}</td>
             <td>{{ res.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
             <td>
@@ -37,7 +47,7 @@
         </tr>
         {% else %}
         <tr>
-            <td colspan="6" class="text-center">Nessuna prenotazione per questo evento.</td>
+            <td colspan="7" class="text-center">Nessuna prenotazione per questo evento.</td>
         </tr>
         {% endfor %}
     </tbody>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Check-in prenotazione{% endblock %}
+
+{% block content %}
+<h2>Check-in prenotazione</h2>
+
+<div class="border p-3 mb-3">
+    <h4>{{ reservation.spectator_first_name }} {{ reservation.spectator_last_name }}</h4>
+    <p>Posti: <strong>{{ reservation.num_seats }}</strong></p>
+    {% if reservation.checked_in %}
+        <p class="text-success"><strong>✓ Presenza già registrata</strong>
+           {% if reservation.checked_in_at %} il {{ reservation.checked_in_at.strftime('%d/%m/%Y %H:%M') }}{% endif %}</p>
+    {% else %}
+        <p class="text-muted">Presenza non ancora registrata.</p>
+    {% endif %}
+</div>
+
+<form method="POST" action="{{ url_for('events.checkin', token=token) }}">
+    {% if reservation.checked_in %}
+        <button type="submit" name="action" value="undo" class="btn btn-warning">Annulla presenza</button>
+    {% else %}
+        <button type="submit" name="action" value="checkin" class="btn btn-success">Conferma presenza</button>
+    {% endif %}
+</form>
+
+<a class="btn btn-secondary mt-3" href="{{ url_for('events.event_list') }}">Torna agli eventi</a>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Tessera digitale — Risultati{% endblock %}
+
+{% block content %}
+<h3>Seleziona il socio</h3>
+
+{% for sub in subscribers %}
+    <div class="mb-3 border p-2">
+        <strong>{{ sub.subscriber_first_name }} {{ sub.subscriber_last_name }}</strong><br>
+        {% if sub.subscriber_note %}<em>{{ sub.subscriber_note }}</em><br>{% endif %}
+        <a class="btn btn-primary mt-1" href="{{ url_for('main.subscriber_card', subscriber_id=sub.subscriber_id) }}">
+            Apri tessera digitale
+        </a>
+    </div>
+{% endfor %}
+
+<a class="btn btn-secondary mt-2" href="{{ url_for('admin.card_search') }}">Nuova ricerca</a>
+{% endblock %}

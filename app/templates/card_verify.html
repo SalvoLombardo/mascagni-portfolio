@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Verifica tessera{% endblock %}
+
+{% block content %}
+<div class="text-center" style="max-width: 420px; margin: 2rem auto;">
+    {% if status == 'valid' %}
+        <div class="alert alert-success">
+            <h3>✓ Tessera valida</h3>
+            <p class="mb-0"><strong>{{ subscriber.subscriber_first_name }} {{ subscriber.subscriber_last_name }}</strong></p>
+            <p>Socio Mascagni — anno {{ year }}</p>
+        </div>
+    {% elif status == 'not_subscribed' %}
+        <div class="alert alert-warning">
+            <h3>Tessera non valida per l'anno {{ year }}</h3>
+            <p class="mb-0">{{ subscriber.subscriber_first_name }} {{ subscriber.subscriber_last_name }}
+               non risulta abbonato per il {{ year }}.</p>
+        </div>
+    {% else %}
+        <div class="alert alert-danger">
+            <h3>QR non valido o scaduto</h3>
+            <p class="mb-0">Impossibile verificare questa tessera.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,4 +1,4 @@
-from flask import request, redirect, url_for, render_template, flash
+from flask import request, redirect, url_for, render_template, flash, send_file, abort
 from flask_login import login_required, current_user
 from app.extension import db
 from app.decorators import admin_required
@@ -6,6 +6,7 @@ from app.decorators import admin_required
 from app.events import events_bp
 from app.events.forms import CreateEventForm, ReservationForm, DeleteForm
 from app.service import event_service
+from app.service import checkin_service
 from app.service import activity_log_service as activity_log
 
 
@@ -151,3 +152,81 @@ def delete_reservation(event_id, reservation_id):
         flash('Errore durante la cancellazione', 'error')
 
     return redirect(url_for('events.reservation_list', event_id=event_id))
+
+
+#####################################################################
+#################      QR CHECK-IN (Track D - d2)    ################
+#################            SECTION             ####################
+@events_bp.route('/events/<int:event_id>/reservations/qr', methods=['GET'])
+@login_required
+def reservations_qr(event_id):
+    """Lista delle prenotazioni con un QR stampabile per ciascuna (da tenere all'ingresso)."""
+    event = event_service.get_event_or_404(event_id)
+    # Link di check-in cliccabile (stesso URL del QR): utile da desktop e per la demo.
+    checkin_links = {
+        r.reservation_id: url_for('events.checkin',
+                                  token=checkin_service.build_checkin_token(r.reservation_id))
+        for r in event.reservations
+    }
+    return render_template('events/reservations_qr.html', event=event, checkin_links=checkin_links)
+
+
+@events_bp.route('/events/reservation/<int:reservation_id>/qr.png', methods=['GET'])
+@login_required
+def reservation_qr_png(reservation_id):
+    """PNG del QR di check-in per la singola prenotazione."""
+    from app.models import Reservation
+    if db.session.get(Reservation, reservation_id) is None:
+        abort(404)
+    return send_file(
+        checkin_service.generate_reservation_qr(reservation_id),
+        mimetype='image/png',
+        download_name=f'checkin_{reservation_id}.png'
+    )
+
+
+@events_bp.route('/events/checkin/<token>', methods=['GET', 'POST'])
+@login_required
+def checkin(token):
+    """Pagina di conferma check-in: si apre inquadrando il QR con la fotocamera nativa."""
+    from app.models import Reservation
+    reservation_id = checkin_service.verify_checkin_token(token)
+    if reservation_id is None:
+        flash('QR non valido o scaduto.', 'error')
+        return redirect(url_for('events.event_list'))
+
+    reservation = db.session.get(Reservation, reservation_id)
+    if reservation is None:
+        flash('Prenotazione inesistente.', 'error')
+        return redirect(url_for('events.event_list'))
+
+    if request.method == 'POST':
+        action = request.form.get('action', 'checkin')
+        if action == 'undo':
+            checkin_service.undo_checkin(reservation_id)
+            log_action, msg = 'EVENT_CHECKIN_UNDO', 'Check-in annullato.'
+        else:
+            checkin_service.do_checkin(reservation_id)
+            log_action, msg = 'EVENT_CHECKIN', 'Presenza confermata.'
+
+        activity_log.log_activity(
+            current_user.operator_id, log_action,
+            f"{msg} Prenotazione {reservation.spectator_first_name} "
+            f"{reservation.spectator_last_name} (id={reservation_id})",
+            target_id=reservation_id, target_type='Reservation'
+        )
+        db.session.commit()
+        flash(msg)
+        return redirect(url_for('events.checkin', token=token))
+
+    return render_template('events/checkin_confirm.html', reservation=reservation, token=token)
+
+
+@events_bp.route('/events/<int:event_id>/attendance', methods=['GET'])
+@login_required
+def attendance(event_id):
+    """Report presenze: prenotati vs presenti, posti totali vs posti presenti."""
+    data = checkin_service.get_event_attendance(event_id)
+    if data is None:
+        abort(404)
+    return render_template('events/attendance.html', data=data)

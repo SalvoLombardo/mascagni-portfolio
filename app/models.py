@@ -114,6 +114,10 @@ class Reservation(db.Model):
     num_seats = db.Column(db.Integer, nullable=False, default=1)
     created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
+    # Check-in evento (Track D): l'operatore scansiona il QR della prenotazione all'ingresso.
+    checked_in = db.Column(db.Boolean, nullable=False, default=False, index=True)
+    checked_in_at = db.Column(db.DateTime(timezone=True))
+
     event_id = db.Column(db.Integer, db.ForeignKey('events.event_id'), nullable=False)
     operator_id = db.Column(db.Integer, db.ForeignKey('operators.operator_id'), nullable=False)
 

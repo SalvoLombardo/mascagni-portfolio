@@ -639,6 +639,32 @@ def privacy_anonymize(subscriber_id):
 
 
 #####################################################################
+#################      TESSERA DIGITALE (Track D)    ################
+#################          SECTION             ######################
+@admin_bp.route('/main_admin/card_search', methods=['GET', 'POST'])
+@admin_required
+def card_search():
+    """Ricerca socio (non vincolata all'anno) per aprirne la tessera digitale."""
+    form = SearchSubscriberForm()
+    if form.validate_on_submit():
+        first_name = form.subscriber_first_name.data.strip().capitalize()
+        last_name = form.subscriber_last_name.data.strip().capitalize()
+
+        subscribers = db.session.query(Subscriber).filter(
+            subscriber_service.build_name_filter(first_name, last_name),
+            Subscriber.is_anonymized == False
+        ).order_by(Subscriber.subscriber_last_name).all()
+
+        if not subscribers:
+            flash('Nessun abbonato trovato')
+            return redirect(url_for('admin.card_search'))
+
+        return render_template('card_search_results.html', subscribers=subscribers)
+
+    return render_template('card_search.html', form=form)
+
+
+#####################################################################
 #################    RETURN TICKETS FROM OPERATOR    #################
 #################          SECTION             ######################
 @admin_bp.route('/main_admin/choose_operator_for_return', methods=['GET'])

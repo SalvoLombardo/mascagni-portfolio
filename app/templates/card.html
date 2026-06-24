@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Tessera {{ subscriber.subscriber_first_name }} {{ subscriber.subscriber_last_name }}{% endblock %}
+
+{% block content %}
+<h2>Tessera digitale socio</h2>
+
+<div class="border p-4 text-center" style="max-width: 360px; margin: 0 auto;">
+    <h4>Associazione Musicale Mascagni</h4>
+    <p class="mb-1"><strong>{{ subscriber.subscriber_first_name }} {{ subscriber.subscriber_last_name }}</strong></p>
+    <p class="mb-2">Anno {{ year }}
+        {% if is_valid %}
+            <span class="badge bg-success">Abbonamento valido</span>
+        {% else %}
+            <span class="badge bg-secondary">Nessun abbonamento {{ year }}</span>
+        {% endif %}
+    </p>
+    <img src="{{ url_for('main.subscriber_card_qr', subscriber_id=subscriber.subscriber_id, year=year) }}"
+         alt="QR tessera" style="width: 220px; height: 220px;">
+    <p class="text-muted mt-2" style="font-size: 0.85rem;">
+        Inquadra il QR per verificare la tessera.
+    </p>
+</div>
+
+<div class="text-center mt-3">
+    <button class="btn btn-primary" onclick="window.print()">Stampa tessera</button>
+</div>
+{% endblock %}

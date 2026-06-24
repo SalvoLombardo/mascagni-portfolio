@@ -15,6 +15,7 @@
                 <input type="hidden" name="subscriber_id" value="{{ sub.subscriber_id }}">
                 <button type="submit" name="action" value="add_year">Modifica questo abbonato – </button>
             </form>
+            <a href="{{ url_for('main.subscriber_card', subscriber_id=sub.subscriber_id) }}">Tessera digitale</a>
 
         </li>
     {% endfor %}

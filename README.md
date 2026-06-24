@@ -258,6 +258,17 @@ Reservation:  reservation_id, spectator_first_name, spectator_last_name,
 - Anonimizzazione disabilitata in `DEMO_MODE`
 - Dettagli di design: [`app/docs/PRIVACY_FEATURE_PLANNING.md`](app/docs/PRIVACY_FEATURE_PLANNING.md)
 
+### 12. Tessera digitale QR + Check-in eventi (`main/routes.py`, `events/routes.py`)
+- **Tessera socio (d1)**: pagina stampabile con QR fisso annuale; il QR codifica un URL di
+  **verifica pubblica** firmato che mostra se l'abbonamento è valido per l'anno
+- **Check-in evento (d2)**: ogni `Reservation` ha un QR; l'operatore lo inquadra con la
+  fotocamera nativa → pagina di conferma → marca la presenza (con annulla); report presenze
+- QR generati con [`qrcode`](https://pypi.org/project/qrcode/); token firmati con
+  `itsdangerous` (`URLSafeTimedSerializer`) — **niente scanner JS**, nessuna libreria lato client
+- Scadenze diverse per i due casi d'uso: tessera = fine anno; check-in = finestra evento
+- Check-in tracciato su `ActivityLog` (`EVENT_CHECKIN` / `EVENT_CHECKIN_UNDO`)
+- Dettagli di design: [`app/docs/QR_CHECKIN_FEATURE_PLANNING.md`](app/docs/QR_CHECKIN_FEATURE_PLANNING.md)
+
 ---
 
 ## Logiche di Business Chiave

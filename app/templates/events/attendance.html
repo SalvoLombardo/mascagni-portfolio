@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% set event = data.event %}
+
+{% block title %}Presenze — {{ event.event_name }}{% endblock %}
+
+{% block content %}
+<h2>Report presenze — {{ event.event_name }}</h2>
+<p>Data: {{ event.event_date.strftime('%d/%m/%Y') }}</p>
+
+<div class="d-flex flex-wrap mb-3" style="gap: 1rem;">
+    <div class="border p-3 text-center">
+        <div style="font-size: 2rem;"><strong>{{ data.checked_in_reservations }}/{{ data.total_reservations }}</strong></div>
+        Prenotazioni presenti
+    </div>
+    <div class="border p-3 text-center">
+        <div style="font-size: 2rem;"><strong>{{ data.checked_in_seats }}/{{ data.total_seats }}</strong></div>
+        Posti presenti
+    </div>
+</div>
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr><th>Nome</th><th>Cognome</th><th>Posti</th><th>Stato</th><th>Orario check-in</th></tr>
+    </thead>
+    <tbody>
+        {% for res in event.reservations %}
+        <tr>
+            <td>{{ res.spectator_first_name }}</td>
+            <td>{{ res.spectator_last_name }}</td>
+            <td>{{ res.num_seats }}</td>
+            <td>
+                {% if res.checked_in %}
+                    <span class="badge bg-success">✓ Presente</span>
+                {% else %}
+                    <span class="badge bg-secondary">Assente</span>
+                {% endif %}
+            </td>
+            <td>{{ res.checked_in_at.strftime('%d/%m/%Y %H:%M') if res.checked_in_at else '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center">Nessuna prenotazione.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a class="btn btn-secondary mt-2" href="{{ url_for('events.reservation_list', event_id=event.event_id) }}">Torna alle prenotazioni</a>
+{% endblock %}

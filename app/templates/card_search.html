@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Tessera digitale — Cerca socio{% endblock %}
+
+{% block content %}
+    <h2><i class="bi bi-qr-code"></i> Tessera digitale socio</h2>
+    <p>Cerca un socio per aprire e stampare la sua tessera digitale con QR.</p>
+    <hr>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        {{ form.subscriber_first_name.label }} {{ form.subscriber_first_name() }}<br>
+        {{ form.subscriber_last_name.label }} {{ form.subscriber_last_name() }}<br>
+        {{ form.submit(class="btn btn-primary mt-2") }}
+    </form>
+{% endblock %}
